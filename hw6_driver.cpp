@@ -2,12 +2,16 @@
 using namespace std;
 
 #include "Project.h"
+#include "Join.h"
 #include "FileReader.h"
 
 int main() {
 
   Project op1("student.data", {"FirstName", "LastName"});
   op1.open();
+
+  Join op2("student.data", "student2.data", "GPA", "GPA");
+  op2.open();
 
   int recordCount=0;
   int pageCount=0;
@@ -21,9 +25,6 @@ int main() {
   r.addAttribute(a);
   cout << r << endl;
   */
-
-  FileReader op2 = FileReader("student.data");
-  op2.open();
 
   vector<Record> page;
   do {

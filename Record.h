@@ -25,6 +25,10 @@ class Record {
         void addAttribute(Attribute attr) {
             attributes.push_back(attr);
         }
+
+        vector<Attribute> getAttributes() {
+            return attributes;
+        }
 public:
     friend ostream& operator<< (ostream& os, const Record& r) {
       // Implement this to write a string to os displaying all attribute values
