@@ -29,7 +29,8 @@ for (attribute a in r) , if a.name == strings[0] {
 #ifndef SELECT_H
 #define SELECT_H
 #include <string>
-#include <iostream>
+#include <vector>
+#include <string>
 using namespace std;
 #include "Record.h"
 #include "Operator.h"
@@ -37,11 +38,15 @@ using namespace std;
 
 class Select : public Operator {
 	private:
-		Operator *input = nullptr;
+		Operator *input;
 		FileReader fr;
 		string p_attr;
 		string p_comp;
 		string p_val;
+		int recordIndex = 0;
+		int pageIndex = 0;
+		vector<Record> inPage;
+	
 	public:
 		Select(string fileName, string attr, string comp, string val) {
 			
@@ -66,32 +71,37 @@ class Select : public Operator {
 				input->open();
 			}
 
+			inPage = input->next();
+			recordIndex = 0;
+
 		}
 
 		vector<Record> next() {
 			vector<Record> outPage;
-			vector<Record> inPage = input->next();
-
-			int index = 0;
-
-			if (inPage.size() == 0) {
-				return outPage;
-			}
-
+			
+			//while not full
 			while (outPage.size() < pageSize) {
-                
-                cout << "p_attr = " <<  p_attr << endl;
-				Attribute attr = inPage[index].getAttribute(p_attr);
-                cout << "Attr Name: " << attr.name << endl;
-				if (Compare(attr.type, attr.value)) {
-					outPage.push_back(inPage[index]);
-				}
-				
 
-				if (index == inPage.size() - 1) {
-					return outPage;
-				} else {
-					index++;
+				//Check if we need a new page
+				if (recordIndex >= inPage.size()) {
+					//get next page
+					inPage = input->next();
+					recordIndex = 0;
+
+					//Return if it is empty
+					if (inPage.empty()) {
+						break;
+					}
+				}
+
+				// Get record at the current index
+				Record r = inPage[recordIndex];
+				recordIndex++;
+
+				Attribute attr = r.getAttribute(p_attr);
+
+				if (Compare(attr.type, attr.value)) {
+					outPage.push_back(r);
 				}
 			}
 
