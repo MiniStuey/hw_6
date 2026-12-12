@@ -37,15 +37,15 @@ using namespace std;
 
 class Select : public Operator {
 	private:
-		Operator *input;
+		Operator *input = nullptr;
 		FileReader fr;
 		string p_attr;
 		string p_comp;
-		string p_val
+		string p_val;
 	public:
 		Select(string fileName, string attr, string comp, string val) {
 			
-			fr = Filereader(fileName);
+			fr = FileReader(fileName);
 			input = &fr;
 			p_attr = attr;
 			p_comp = comp;
@@ -79,53 +79,57 @@ class Select : public Operator {
 			}
 
 			while (outPage.size() < pageSize) {
-
-				if (endOfInputReached) {
-					return outPage;
-				}
-
+                
+                cout << "p_attr = " <<  p_attr << endl;
 				Attribute attr = inPage[index].getAttribute(p_attr);
-
-				if (Compare(attr.type, attr.val)) {
+                cout << "Attr Name: " << attr.name << endl;
+				if (Compare(attr.type, attr.value)) {
 					outPage.push_back(inPage[index]);
 				}
 				
-				index++;
+
+				if (index == inPage.size() - 1) {
+					return outPage;
+				} else {
+					index++;
+				}
 			}
 
 			return outPage;
 		}
 
 		bool Compare(string type, string val) {
-			switch (p_comp) {
 
-				case ">":
-					if (type == "double") {
+				if (p_comp == ">") {
+					if (type == "Double") {
 						return (stod(val) > stod(p_val));
-					}
-					else if (type == "int") {
+					} else if (type == "Integer") {
 						return (stoi(val) > stoi(p_val));
 					}
 					else {
 						return (val > p_val);
 					}
-				case "<":
-					if (type == "double") {
+				} else if (p_comp == "<") {
+					if (type == "Integer") {
 						return (stod(val) < stod(p_val));
 					}
-					else if (type == "int") {
+					else if (type == "Integer") {
 						return (stoi(val) < stoi(p_val));
 					}
 					else {
 						return (val < p_val);
 					}
-				case "=":
-					return (value == p_val);
-				case "!=":
-					return (value != p_val);
-				default:
-					return false;
+				} else if (p_comp == "=") {
+					return (val == p_val);
+				} else {
+					return (val != p_val);
+				}
+		}
 
+		void close() {
+			if (input != nullptr) {
+				input->close();
 			}
 		}
-}
+};
+#endif

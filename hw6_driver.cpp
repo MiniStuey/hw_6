@@ -66,6 +66,8 @@ int main() {
   cout << "   records received: " << recordCount2 << endl;
 
 
+
+  cout << "\n\n Select Test \n\n" << endl;
   vector<Record> page3;
   do {
       pageCount3++;
