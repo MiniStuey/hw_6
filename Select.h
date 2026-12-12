@@ -29,6 +29,7 @@ for (attribute a in r) , if a.name == strings[0] {
 #ifndef SELECT_H
 #define SELECT_H
 #include <string>
+#include <iostream>
 using namespace std;
 #include "Record.h"
 #include "Operator.h"
@@ -69,24 +70,62 @@ class Select : public Operator {
 
 		vector<Record> next() {
 			vector<Record> outPage;
-			vecotr<Record> inPage = input->next();
+			vector<Record> inPage = input->next();
+
+			int index = 0;
+
+			if (inPage.size() == 0) {
+				return outPage;
+			}
 
 			while (outPage.size() < pageSize) {
 
-				if (endOfInputReached)
+				if (endOfInputReached) {
+					return outPage;
+				}
 
+				Attribute attr = inPage[index].getAttribute(p_attr);
+
+				if (Compare(attr.type, attr.val)) {
+					outPage.push_back(inPage[index]);
+				}
+				
+				index++;
 			}
 
-
+			return outPage;
 		}
 
-		parsePredicate(Record r, list<String> strings) {
-			//check for middle sign
-			operator = strings[1];
-			type check
-			for (attribute a in r) , if a.name == strings[0] {
-  			return a.value operator strings[2];
-}
+		bool Compare(string type, string val) {
+			switch (p_comp) {
 
+				case ">":
+					if (type == "double") {
+						return (stod(val) > stod(p_val));
+					}
+					else if (type == "int") {
+						return (stoi(val) > stoi(p_val));
+					}
+					else {
+						return (val > p_val);
+					}
+				case "<":
+					if (type == "double") {
+						return (stod(val) < stod(p_val));
+					}
+					else if (type == "int") {
+						return (stoi(val) < stoi(p_val));
+					}
+					else {
+						return (val < p_val);
+					}
+				case "=":
+					return (value == p_val);
+				case "!=":
+					return (value != p_val);
+				default:
+					return false;
 
+			}
+		}
 }
