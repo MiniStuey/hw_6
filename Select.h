@@ -120,7 +120,7 @@ class Select : public Operator {
 						return (val > p_val);
 					}
 				} else if (p_comp == "<") {
-					if (type == "Integer") {
+					if (type == "Double") {
 						return (stod(val) < stod(p_val));
 					}
 					else if (type == "Integer") {

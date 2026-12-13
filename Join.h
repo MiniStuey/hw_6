@@ -7,6 +7,7 @@ using namespace std;
 #include "Record.h"
 #include "Operator.h"
 #include "FileReader.h"
+#include "FileWriter.h"
 
 class Join : public Operator {
   	private:
@@ -15,12 +16,17 @@ class Join : public Operator {
 	Operator *input2 = nullptr;
 	FileReader fr1;
 	FileReader fr2;
+	FileWriter fw = FileWriter("tempJoinOutput.txt");
 	string attr1;
 	string attr2;
 	int inRecordIndex = 0;
 	int outRecordIndex = 0;
 	vector<Record> inPage1;
 	vector<Record> inPage2;
+	bool needsMaterializationL = false;
+	bool needsMaterializationR = false;
+	bool needsDoubleMaterialization = false;
+	bool finishedWriting = false;
 
 	public:
 
@@ -39,6 +45,7 @@ class Join : public Operator {
 			input2 = op;
 			attr1 = att1;
 			attr2 = att2;
+			needsMaterializationR = true;
 		}
 		
 		Join(Operator *op, string fileName2, string att1, string att2) {
@@ -47,6 +54,7 @@ class Join : public Operator {
 			input2 = &fr2;
 			attr1 = att1;
 			attr2 = att2;
+			needsMaterializationL = true;
 		}
 		
 		Join(Operator *op1, Operator *op2, string att1, string att2) {
@@ -54,6 +62,7 @@ class Join : public Operator {
 			input2 = op2;
 			attr1 = att1;
 			attr2 = att2;
+			needsDoubleMaterialization = true;
 		}
 		
 		Record joinRecords(Record r1, Record r2, string attr1, string attr2) {
@@ -96,7 +105,73 @@ class Join : public Operator {
 			inRecordIndex = 0;
 			outRecordIndex = 0;
 
-			//initialize the first pages of both inputs
+			if (needsMaterializationL) {
+
+				fw.open();
+
+				vector<Record> page;
+				page = input1->next();
+
+				while (!page.empty()) {
+					fw.writeLine(page);
+					page = input1->next();
+				}
+
+				input1->close();
+				fw.close();
+
+				fr1 = FileReader("tempJoinOutput.txt");
+				input1 = &fr1;
+				input1->open();
+			}
+
+			if (needsMaterializationR) {
+				fw.open();
+
+				vector<Record> page;
+				page = input2->next();
+
+				while (!page.empty()) {
+					fw.writeLine(page);
+					page = input2->next();
+				}
+
+				input2->close();
+				fw.close();
+
+				fr2 = FileReader("tempJoinOutput.txt");
+				input2 = &fr2;
+				input2->open();
+			}
+
+			else if (needsDoubleMaterialization) {
+				fw = FileWriter("tempJoinOutput1.txt");
+				fw.open();
+				vector<Record> page;
+				page = input1->next();
+				while (!page.empty()) {
+					fw.writeLine(page);
+					page = input1->next();
+				}
+				input1->close();
+				fw.close();
+				fr1 = FileReader("tempJoinOutput1.txt");
+				input1 = &fr1;
+				input1->open();
+				fw = FileWriter("tempJoinOutput2.txt");
+				fw.open();
+				page = input2->next();
+				while (!page.empty()) {
+					fw.writeLine(page);
+					page = input2->next();
+				}
+				input2->close();
+				fw.close();
+				fr2 = FileReader("tempJoinOutput2.txt");
+				input2 = &fr2;
+				input2->open();
+			}
+
 			inPage1 = input1->next();
 			inPage2 = input2->next();
 		}
@@ -169,6 +244,11 @@ class Join : public Operator {
 			}
 			if (input2 != nullptr) {
 				input2->close();
+			}
+			if (needsMaterializationL || needsMaterializationR || needsDoubleMaterialization) {
+				remove("tempJoinOutput.txt");
+				remove("tempJoinOutput1.txt");
+				remove("tempJoinOutput2.txt");
 			}
 		}
 };

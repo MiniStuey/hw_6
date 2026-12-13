@@ -9,9 +9,8 @@ using namespace std;
 int main() {
 
   Project op1("student.data", {"FirstName", "LastName"});
-  op1.open();
 
-  Join op2("student.data", "student2.data", "GPA", "GPA");
+  Join op2(&op1, "student2.data", "GPA", "GPA");
   op2.open();
 
   Select op3("student.data", "GPA", ">", "3.0");
@@ -33,7 +32,7 @@ int main() {
   cout << r << endl;
   */
 
-  vector<Record> page;
+  /*vector<Record> page;
   do {
     pageCount++;
     page = op1.next();
@@ -47,7 +46,7 @@ int main() {
   cout << "[Finished]" << endl;
   cout << "    pages  received: " << pageCount << endl;
   cout << "   records received: " << recordCount << endl;
-
+  */
 
   //FileReader testing
   vector<Record> page2;
