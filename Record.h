@@ -33,15 +33,26 @@ class Record {
         }
 public:
     friend ostream& operator<< (ostream& os, const Record& r) {
-      for (Attribute attr : r.attributes) {
+      int i;
+      for(i = 0;i < (r.attributes.size()-1);i++) {
+          os << r.attributes[i].value << ",";
+      }
+      os << r.attributes[i].value;
+      /*for (Attribute attr : r.attributes) {
           //testing code for what the record looked like in file vvv
           //os << attr.name << ", ";
           //os << attr.type << ", ";
 
           //We just need the value vvv
-          os << attr.value << endl;
+          if(cursor < r.attributes.size()-1) {
+            cursor++;
+            os << attr.value << ",";
+          }
+          else {
+              os << attr.value;
+          }
           //os << endl;
-      }
+      }*/
       // Finally, return os
       return os;
     }
