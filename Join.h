@@ -136,13 +136,13 @@ class Join : public Operator {
 
 
 				//I check to make sure the left is the smaller input for optimizing the join.
-				if (fr1.getSize() > fr2.getSize()) {
+				/*if (fr1.getSize() > fr2.getSize()) {
 					changeInput(input2, input1);
-				}
+				}*/
 
 			}
 
-			if (needsMaterializationR) {
+			else if (needsMaterializationR) {
 				//this is essentially the same code as above, just for the right input instead of the left input
 				fw.open();
 
@@ -161,9 +161,9 @@ class Join : public Operator {
 				input2 = &fr2;
 				input2->open();
 
-				if (fr1.getSize() > fr2.getSize()) {
+				/*if (fr1.getSize() > fr2.getSize()) {
 					changeInput(input2, input1);
-				}
+				}*/
 			}
 
 			else if (needsDoubleMaterialization) {
@@ -198,9 +198,10 @@ class Join : public Operator {
 				input2 = &fr2;
 				input2->open();
 
-				if (fr1.getSize() > fr2.getSize()) {
+				//Couldn't figure this out in time
+				/*if (fr1.getSize() > fr2.getSize()) {
 					changeInput(input2, input1);
-				}
+				}*/
 
 				//I reuse fr1 and fr2 here because if we make it here, they would go unused anyway
 			}
@@ -288,10 +289,13 @@ class Join : public Operator {
 			}
 		}
 
-		void changeInput(Operator *op1, Operator *op2) {
-			input1 = op1;
-			input2 = op2;
-		}
+		//Couldn't figure out how to do this in time, but would've been a cool optimization
+		/*void changeInput(Operator *op1, Operator *op2) {
+			Operator* temp = op1;
+			Operator* temp2 = op2;
+			input1 = temp;
+			input2 = temp2;
+		}*/
 };
 		
 #endif
