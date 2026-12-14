@@ -16,23 +16,21 @@ class Project : public Operator {
 
 
 	public:
-    		// Project constructors
     		Project(string fileName, vector<string> fieldNames) {
-      			// Implement this
+			//Sends in a file case
 			fr = FileReader(fileName);
 			input = &fr;
             fields = fieldNames;
-      			// You would leverage the use of the FileReader class here
     		}
     		
 			Project(Operator *op, vector<string> fieldNames) {
-      			// Implement this
+      		//Sends in a operator case
 			input = op;
             fields = fieldNames;
     		}	
 
     		void open() {
-      			// Implement this
+			//calls open on the input
 			if (input != nullptr) {
 				input->open();
 			}
@@ -41,18 +39,28 @@ class Project : public Operator {
     		vector<Record> next() {
       			vector<Record> outPage;
 				vector<Record> inPage = input->next();
-      			// Implement this
+      			//I get the first page with next()
 
 				for (Record r : inPage) {
+					//For each record in the page, make a new record
 					Record newR;
 
+					//For each string in the vector the user provides
 					for (string s : fields) {
+						//find that attribute in the record
 						Attribute a = r.getAttribute(s);
 						
+						//maybe I should've had error handling if this if fails
+						//as it stands, if one record fails, then pages won't adhere to pageSize
                         if (a.name != "") {
+							//if the attribute exists, add it
+
                             newR.addAttribute(a);
                         }
 					}
+
+					//since the number of records will be the same, I don't deal with pointers
+					//with the exception of the if case above
 					outPage.push_back(newR);
 				}
 

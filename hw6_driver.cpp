@@ -8,9 +8,11 @@ using namespace std;
 
 int main() {
 
-  Project op1("student.data", {"FirstName", "LastName"});
+  Select op1("student.data", "GPA", "<", "3.8");
 
-  Join op2(&op1, "student2.data", "GPA", "GPA");
+  Select op4("student.data", "GPA", ">", "3.0");
+
+  Join op2(&op1, &op4, "GPA", "GPA");
   op2.open();
 
   Select op3("student.data", "GPA", ">", "3.0");
@@ -48,7 +50,9 @@ int main() {
   cout << "   records received: " << recordCount << endl;
   */
 
-  //FileReader testing
+  //FileReader testing ^^^
+
+  //Join testing (for double materialization) vvv
   vector<Record> page2;
   do {
     pageCount2++;
@@ -65,7 +69,7 @@ int main() {
   cout << "   records received: " << recordCount2 << endl;
 
 
-
+  //Select testing vvv
   cout << "\n\n Select Test \n\n" << endl;
   vector<Record> page3;
   do {
@@ -81,6 +85,9 @@ int main() {
   cout << "[Finished]" << endl;
   cout << "    pages  received: " << pageCount3 << endl;
   cout << "   records received: " << recordCount3 << endl;
+
+  op2.close();
+  op3.close();
 
   return 0;
 }

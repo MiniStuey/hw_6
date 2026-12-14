@@ -25,7 +25,11 @@ type check
 for (attribute a in r) , if a.name == strings[0] {
   return a.value operator strings[2];
 }
+
+This was our psuedo code blueprint ^^^, and we thought to keep it in instead of deleting it.
 */
+
+
 #ifndef SELECT_H
 #define SELECT_H
 #include <string>
@@ -44,7 +48,6 @@ class Select : public Operator {
 		string p_comp;
 		string p_val;
 		int recordIndex = 0;
-		int pageIndex = 0;
 		vector<Record> inPage;
 	
 	public:
@@ -74,6 +77,8 @@ class Select : public Operator {
 			inPage = input->next();
 			recordIndex = 0;
 
+			//initialized pointers here, so we can start reading from the first page of the input operator
+
 		}
 
 		vector<Record> next() {
@@ -96,11 +101,14 @@ class Select : public Operator {
 
 				// Get record at the current index
 				Record r = inPage[recordIndex];
+				// Increment index for the next iteration
 				recordIndex++;
 
 				Attribute attr = r.getAttribute(p_attr);
+				//use getAttribute to get the specific attribute from the record, then compare it to the predicate values
 
 				if (Compare(attr.type, attr.value)) {
+					//This does the logic of the compare ^^^
 					outPage.push_back(r);
 				}
 			}
@@ -110,8 +118,11 @@ class Select : public Operator {
 
 		bool Compare(string type, string val) {
 
+				//First check what the character was
 				if (p_comp == ">") {
+					//Then check the type of the attribute
 					if (type == "Double") {
+						//change the string to the type it should be and then compare them
 						return (stod(val) > stod(p_val));
 					} else if (type == "Integer") {
 						return (stoi(val) > stoi(p_val));

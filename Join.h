@@ -45,6 +45,7 @@ class Join : public Operator {
 			input2 = op;
 			attr1 = att1;
 			attr2 = att2;
+			//We need to materialize the Right input because we don't wanna do the right operator's tree multiple times
 			needsMaterializationR = true;
 		}
 		
@@ -54,6 +55,7 @@ class Join : public Operator {
 			input2 = &fr2;
 			attr1 = att1;
 			attr2 = att2;
+			//Same thing as the right, but for the left
 			needsMaterializationL = true;
 		}
 		
@@ -62,6 +64,7 @@ class Join : public Operator {
 			input2 = op2;
 			attr1 = att1;
 			attr2 = att2;
+			//This means we need to materialize both inputs
 			needsDoubleMaterialization = true;
 		}
 		
@@ -85,20 +88,23 @@ class Join : public Operator {
 		bool compare(Record r1, Record r2, string attr1, string attr2) {
 			Attribute a1 = r1.getAttribute(attr1);
 			Attribute a2 = r2.getAttribute(attr2);
-			//Test code vvv
+			/*Test code vvv
 			cout << "Comparing: " << a1.value << " and " << a2.value << endl;
-			//Test code ^^^
+			  Test code ^^^*/
 			if (a1.name == "" || a2.name == "") {
 				return false;
 			}
+			//this code checks if the record passes the equality check
 			return a1.value == a2.value;
 		}
 
 		void open() {
 			if (input1 != nullptr) {
+				//check if the input1 is acceptable
 				input1->open();
 			}
 			if (input2 != nullptr) {
+				//same as above but for input2
 				input2->open();
 			}
 
@@ -107,6 +113,7 @@ class Join : public Operator {
 
 			if (needsMaterializationL) {
 
+				//I open the filewriter here because this is the only place I need it open, so I close it here too.
 				fw.open();
 
 				vector<Record> page;
@@ -116,16 +123,27 @@ class Join : public Operator {
 					fw.writeLine(page);
 					page = input1->next();
 				}
+				//^^this takes the input operator and writes it to a file so reading it a second time isn't as bad
 
+				//I am done with both the writer and input
 				input1->close();
 				fw.close();
 
-				fr1 = FileReader("tempJoinOutput.txt");
+				//I need a temporary file here to store the data in
+				fr1 = FileReader("tempJoinOutput.data");
 				input1 = &fr1;
 				input1->open();
+
+
+				//I check to make sure the left is the smaller input for optimizing the join.
+				if (fr1.getSize() > fr2.getSize()) {
+					changeInput(input2, input1);
+				}
+
 			}
 
 			if (needsMaterializationR) {
+				//this is essentially the same code as above, just for the right input instead of the left input
 				fw.open();
 
 				vector<Record> page;
@@ -139,13 +157,19 @@ class Join : public Operator {
 				input2->close();
 				fw.close();
 
-				fr2 = FileReader("tempJoinOutput.txt");
+				fr2 = FileReader("tempJoinOutput.data");
 				input2 = &fr2;
 				input2->open();
+
+				if (fr1.getSize() > fr2.getSize()) {
+					changeInput(input2, input1);
+				}
 			}
 
 			else if (needsDoubleMaterialization) {
-				fw = FileWriter("tempJoinOutput1.txt");
+
+				//I need to materialize both inputs, so I will write them to two different files and read them back in.
+				fw = FileWriter("tempJoinOutput1.data");
 				fw.open();
 				vector<Record> page;
 				page = input1->next();
@@ -155,10 +179,13 @@ class Join : public Operator {
 				}
 				input1->close();
 				fw.close();
-				fr1 = FileReader("tempJoinOutput1.txt");
+				fr1 = FileReader("tempJoinOutput1.data");
 				input1 = &fr1;
 				input1->open();
-				fw = FileWriter("tempJoinOutput2.txt");
+				//This is the end of the first materialization, now we need to do the second one for the right input
+
+
+				fw = FileWriter("tempJoinOutput2.data");
 				fw.open();
 				page = input2->next();
 				while (!page.empty()) {
@@ -167,13 +194,20 @@ class Join : public Operator {
 				}
 				input2->close();
 				fw.close();
-				fr2 = FileReader("tempJoinOutput2.txt");
+				fr2 = FileReader("tempJoinOutput2.data");
 				input2 = &fr2;
 				input2->open();
+
+				if (fr1.getSize() > fr2.getSize()) {
+					changeInput(input2, input1);
+				}
+
+				//I reuse fr1 and fr2 here because if we make it here, they would go unused anyway
 			}
 
 			inPage1 = input1->next();
 			inPage2 = input2->next();
+			//Initialize the inPage variables
 		}
 
 
@@ -207,6 +241,7 @@ class Join : public Operator {
 					}
 
 					//We are not full, we need to check if we are at the end of the page;
+					//**This logic could be put in an advance iterators function, but I realized that way too late
 					if (inRecordIndex >= inPage2.size()) {
 
 							//no need for a conditional check here because the higher if guarantees it.
@@ -246,10 +281,16 @@ class Join : public Operator {
 				input2->close();
 			}
 			if (needsMaterializationL || needsMaterializationR || needsDoubleMaterialization) {
-				remove("tempJoinOutput.txt");
-				remove("tempJoinOutput1.txt");
-				remove("tempJoinOutput2.txt");
+				//remove extra files made for materialization
+				remove("tempJoinOutput.data");
+				remove("tempJoinOutput1.data");
+				remove("tempJoinOutput2.data");
 			}
+		}
+
+		void changeInput(Operator *op1, Operator *op2) {
+			input1 = op1;
+			input2 = op2;
 		}
 };
 		
