@@ -89,8 +89,13 @@ class FileReader : public Operator {
         return outPage;
     }
 
-        void close() {
-        file.close();
+    int getSize() {
+        //I made this so I can compare file sizes for join optimization and materialization code
+        return attributeNames.size();
+    }
+
+    void close() {
+    file.close();
     }
 };
 
