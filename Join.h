@@ -111,7 +111,7 @@ class Join : public Operator {
 			inRecordIndex = 0;
 			outRecordIndex = 0;
 			
-			if (needsMaterializationL) {
+			/*if (needsMaterializationL) {
 
 				//I open the filewriter here because this is the only place I need it open, so I close it here too.
 				fw.open();
@@ -138,7 +138,7 @@ class Join : public Operator {
 				//I check to make sure the left is the smaller input for optimizing the join.
 				/*if (fr1.getSize() > fr2.getSize()) {
 					changeInput(input2, input1);
-				}*/
+				}
 
 			}
 
@@ -163,7 +163,7 @@ class Join : public Operator {
 
 				/*if (fr1.getSize() > fr2.getSize()) {
 					changeInput(input2, input1);
-				}*/
+				}
 			}
 			
 			else if (needsDoubleMaterialization) {
@@ -201,10 +201,10 @@ class Join : public Operator {
 				//Couldn't figure this out in time
 				/*if (fr1.getSize() > fr2.getSize()) {
 					changeInput(input2, input1);
-				}*/
+				}
 
 				//I reuse fr1 and fr2 here because if we make it here, they would go unused anyway
-			}
+			}*/
 
 			inPage1 = input1->next();
 			inPage2 = input2->next();
@@ -283,9 +283,9 @@ class Join : public Operator {
 			}
 			if (needsMaterializationL || needsMaterializationR || needsDoubleMaterialization) {
 				//remove extra files made for materialization
-				remove("tempJoinOutput.data");
+				/*remove("tempJoinOutput.data");
 				remove("tempJoinOutput1.data");
-				remove("tempJoinOutput2.data");
+				remove("tempJoinOutput2.data");*/
 			}
 		}
 
