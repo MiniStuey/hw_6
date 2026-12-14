@@ -29,7 +29,7 @@ class FileReader : public Operator {
     fstream file;
     string line;
     string filename;
-    int currPage = 0;
+    //int currPage = 0;
     vector<string> attributeNames;
     vector<string> attributeTypes;
     public:
@@ -90,8 +90,16 @@ class FileReader : public Operator {
     }
 
     int getSize() {
-        //I made this so I can compare file sizes for join optimization and materialization code
-        return attributeNames.size();
+    file.open(filename, ios::in);
+    string temp;
+    getline(file, temp);
+    int size = 0;
+
+    while(getline(file, temp)) {
+        size++;
+    } 
+    file.close();
+    return size;
     }
 
     void close() {
