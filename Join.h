@@ -75,12 +75,12 @@ class Join : public Operator {
 				newR.addAttribute(a);
 			}
 			for (Attribute a : r2.getAttributes()) {
-				if (r2.getAttribute(a.name).name == a.name && r2.getAttribute(a.name).value == r1.getAttribute(attr1).value) {
-					//Do nothing, we don't want a duplicate attribute in the new record
-				}
-				else if (a.name != attr2) {
+				if ((newR.getAttribute(a.name)).name == "" && a.name != attr2) {
 					newR.addAttribute(a);
 				}
+				/*else if (a.name != attr2) {
+					newR.addAttribute(a);
+				}*/
 			}
 			return newR;
 		}
@@ -230,7 +230,12 @@ class Join : public Operator {
 						Record r2 = inPage2[inRecordIndex];
 						//it can never reach here with a full page, so I am safe to add a record;
 						if (compare(r1, r2, attr1, attr2)) {
-							outPage.push_back(joinRecords(r1, r2, attr1, attr2));
+							//if(std::ranges::contains(outPage, joinRecords(r1, r2, attr1, attr2) {
+								//don't do nothin
+							//}
+							//else {
+								outPage.push_back(joinRecords(r1, r2, attr1, attr2));
+							//}
 						}
 						//increment the inner record index
 						inRecordIndex++;
