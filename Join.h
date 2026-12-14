@@ -88,9 +88,9 @@ class Join : public Operator {
 		bool compare(Record r1, Record r2, string attr1, string attr2) {
 			Attribute a1 = r1.getAttribute(attr1);
 			Attribute a2 = r2.getAttribute(attr2);
-			/*Test code vvv
-			cout << "Comparing: " << a1.value << " and " << a2.value << endl;
-			  Test code ^^^*/
+			//Test code vvv
+			//cout << "Comparing: " << a1.value << " and " << a2.value << endl;
+			  //Test code ^^^
 			if (a1.name == "" || a2.name == "") {
 				return false;
 			}
@@ -110,7 +110,7 @@ class Join : public Operator {
 
 			inRecordIndex = 0;
 			outRecordIndex = 0;
-
+			
 			if (needsMaterializationL) {
 
 				//I open the filewriter here because this is the only place I need it open, so I close it here too.
@@ -165,7 +165,7 @@ class Join : public Operator {
 					changeInput(input2, input1);
 				}*/
 			}
-
+			
 			else if (needsDoubleMaterialization) {
 
 				//I need to materialize both inputs, so I will write them to two different files and read them back in.
@@ -230,12 +230,7 @@ class Join : public Operator {
 						Record r2 = inPage2[inRecordIndex];
 						//it can never reach here with a full page, so I am safe to add a record;
 						if (compare(r1, r2, attr1, attr2)) {
-							//if(std::ranges::contains(outPage, joinRecords(r1, r2, attr1, attr2) {
-								//don't do nothin
-							//}
-							//else {
-								outPage.push_back(joinRecords(r1, r2, attr1, attr2));
-							//}
+							outPage.push_back(joinRecords(r1, r2, attr1, attr2));
 						}
 						//increment the inner record index
 						inRecordIndex++;
